@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MarketPulse — మార్కెట్‌పల్స్</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0d18;--panel:#131829;--card:#1a2035;--border:rgba(255,255,255,0.07);
+  --accent:#4f8ef7;--green:#2eca8b;--red:#f75c5c;--amber:#f7b94f;
+  --text:#e8eaf6;--muted:#8891b0;--r:12px;
+  --font-en:'Inter',system-ui,sans-serif;
+  --font-te:'Noto Sans Telugu','Inter',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-en);min-height:100vh;}
+body.lang-te{font-family:var(--font-te);}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ── LOGIN ── */
+#loginScreen{display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.login-box{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:380px;}
+.login-logo{font-size:32px;text-align:center;margin-bottom:6px;}
+.login-title{font-size:20px;font-weight:700;color:var(--accent);text-align:center;margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:8px;}
+.lang-toggle-row{display:flex;justify-content:center;gap:8px;margin-bottom:24px;}
+.lang-btn{background:rgba(255,255,255,0.05);border:0.5px solid var(--border);color:var(--muted);padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;}
+.lang-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;}
+.field input{width:100%;background:var(--card);border:0.5px solid var(--border);color:var(--text);padding:11px 14px;border-radius:8px;font-size:14px;outline:none;transition:border-color 0.15s;}
+.field input:focus{border-color:var(--accent);}
+.login-btn{width:100%;background:var(--accent);color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;transition:opacity 0.15s;}
+.login-btn:hover{opacity:0.88;}
+.register-link{text-align:center;margin-top:14px;font-size:13px;color:var(--muted);}
+.register-link a{color:var(--accent);cursor:pointer;text-decoration:underline;}
+.login-err{background:rgba(247,92,92,0.1);border:0.5px solid rgba(247,92,92,0.25);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--red);margin-bottom:12px;display:none;}
+
+/* ── NAV ── */
+.nav{background:var(--panel);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;}
+.nav-logo{font-size:16px;font-weight:700;color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-user{font-size:13px;color:var(--muted);}
+.nav-lang{display:flex;gap:4px;}
+.nlb{background:rgba(255,255,255,0.05);border:0.5px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:16px;font-size:11px;cursor:pointer;}
+.nlb.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.logout-btn{background:rgba(247,92,92,0.1);color:var(--red);border:0.5px solid rgba(247,92,92,0.2);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(46,202,139,0.1);color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.live-dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;padding:14px 20px 0;border-bottom:1px solid var(--border);background:var(--panel);}
+.tab{padding:9px 18px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;font-weight:500;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ── BODY ── */
+.dash-body{padding:18px 20px;max-width:1200px;margin:0 auto;}
+
+/* ── API CONFIG ── */
+.api-row{background:rgba(251,191,36,0.06);border:0.5px solid rgba(251,191,36,0.18);border-radius:10px;padding:11px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.api-row label{font-size:12px;color:var(--amber);font-weight:500;white-space:nowrap;}
+.api-row input{flex:1;min-width:160px;background:rgba(0,0,0,0.3);border:0.5px solid rgba(251,191,36,0.2);color:var(--text);padding:7px 10px;border-radius:6px;font-size:12px;font-family:monospace;outline:none;}
+.api-row button{background:var(--amber);color:#1a0f00;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.api-note{font-size:11px;color:var(--muted);width:100%;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px;}
+.kpi-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;}
+.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:7px;}
+.kpi-val{font-size:22px;font-weight:700;margin-bottom:3px;}
+.kpi-sub{font-size:12px;}
+.up{color:var(--green);} .dn{color:var(--red);}
+
+/* ── STOCK CARDS ── */
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
+.stock-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:border-color 0.15s;}
+.stock-card:hover{border-color:rgba(79,142,247,0.4);}
+.stock-card.active{border-color:var(--accent);background:#1a2440;}
+.sc-sym{font-size:13px;font-weight:700;margin-bottom:2px;}
+.sc-name{font-size:10px;color:var(--muted);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sc-price{font-size:19px;font-weight:700;margin-bottom:4px;}
+.sc-chg{font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;}
+.up-bg{background:rgba(46,202,139,0.12);color:var(--green);}
+.dn-bg{background:rgba(247,92,92,0.12);color:var(--red);}
+
+/* ── CHART AREA ── */
+.chart-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.chart-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.chart-title{font-size:16px;font-weight:700;}
+.chart-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.range-tabs{display:flex;gap:4px;}
+.rtab{background:rgba(255,255,255,0.04);border:0.5px solid var(--border);color:var(--muted);padding:5px 11px;border-radius:6px;font-size:11px;cursor:pointer;transition:all 0.12s;}
+.rtab.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px;}
+.stat-box{background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:10px 12px;}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;}
+.stat-val{font-size:13px;font-weight:600;}
+
+/* ── PORTFOLIO ── */
+.portfolio-form{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.form-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:120px;}
+.form-field label{font-size:11px;color:var(--muted);}
+.form-field input{background:var(--bg);border:0.5px solid var(--border);color:var(--text);padding:8px 10px;border-radius:7px;font-size:13px;outline:none;}
+.form-field input:focus{border-color:var(--accent);}
+.add-btn{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.port-table{width:100%;border-collapse:collapse;font-size:13px;}
+.port-table th{color:var(--muted);text-align:left;padding:8px 10px;font-weight:500;border-bottom:0.5px solid var(--border);}
+.port-table td{padding:10px 10px;border-bottom:0.5px solid rgba(255,255,255,0.04);}
+.port-table tr:last-child td{border:none;}
+.del-btn{background:rgba(247,92,92,0.1);color:var(--red);border:0.5px solid rgba(247,92,92,0.2);padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;}
+
+/* ── ALERTS ── */
+.alert-form{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.alert-list .alert-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:0.5px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:8px;font-size:13px;}
+.alert-sym{font-weight:700;margin-right:8px;}
+.alert-dir{font-size:11px;padding:2px 8px;border-radius:10px;}
+.dir-above{background:rgba(46,202,139,0.12);color:var(--green);}
+.dir-below{background:rgba(247,92,92,0.12);color:var(--red);}
+
+/* ── CHATBOT ── */
+.chat-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;z-index:999;border:none;color:#fff;box-shadow:0 4px 18px rgba(79,142,247,0.35);}
+.chat-panel{position:fixed;bottom:86px;right:24px;width:320px;background:var(--panel);border:0.5px solid var(--border);border-radius:16px;display:none;flex-direction:column;z-index:998;overflow:hidden;max-height:480px;}
+.chat-panel.open{display:flex;}
+.chat-hdr{background:var(--accent);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}
+.chat-hdr-title{font-size:14px;font-weight:600;color:#fff;}
+.chat-close{background:none;border:none;color:rgba(255,255,255,0.7);cursor:pointer;font-size:18px;line-height:1;}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.5;}
+.msg-bot{background:var(--card);color:var(--text);align-self:flex-start;border-bottom-left-radius:2px;}
+.msg-user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:2px;}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:0.5px solid var(--border);}
+.chat-input{flex:1;background:var(--card);border:0.5px solid var(--border);color:var(--text);padding:8px 11px;border-radius:8px;font-size:13px;outline:none;}
+.chat-send{background:var(--accent);color:#fff;border:none;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:70px;right:20px;background:var(--panel);border:0.5px solid var(--border);border-radius:10px;padding:12px 18px;font-size:13px;z-index:9999;opacity:0;transform:translateY(-10px);transition:all 0.25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{border-color:rgba(46,202,139,0.35);color:var(--green);}
+.toast.err{border-color:rgba(247,92,92,0.35);color:var(--red);}
+
+/* ── MISC ── */
+.section-title{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;}
+.empty{color:var(--muted);font-size:13px;padding:20px;text-align:center;}
+.loading-msg{color:var(--muted);font-size:13px;padding:24px;text-align:center;}
+.mini-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.mini-chart-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:14px;}
+.mini-chart-title{font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:500;}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══════════════════════════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active" style="display:flex;align-items:center;justify-content:center;">
+  <div class="login-box">
+    <div class="login-logo">📊</div>
+    <div class="login-title" data-key="appName">MarketPulse</div>
+    <div class="login-sub" data-key="tagline">Real-time market intelligence</div>
+    <div class="lang-toggle-row">
+      <button class="lang-btn active" onclick="setLang('en')">English</button>
+      <button class="lang-btn" onclick="setLang('te')">తెలుగు</button>
+    </div>
+    <div id="loginErr" class="login-err"></div>
+    <div class="field">
+      <label data-key="username">Username</label>
+      <input id="loginUser" type="text" placeholder="demo" />
+    </div>
+    <div class="field">
+      <label data-key="password">Password</label>
+      <input id="loginPass" type="password" placeholder="demo123" onkeydown="if(event.key==='Enter')doLogin()" />
+    </div>
+    <button class="login-btn" onclick="doLogin()" data-key="signIn">Sign In</button>
+    <div class="register-link">
+      <span data-key="noAccount">Don't have an account?</span>
+      <a onclick="showRegister()" data-key="register">Register</a>
+    </div>
+    <div style="margin-top:16px;font-size:11px;color:var(--muted);text-align:center;" data-key="demoHint">Demo: username <b>demo</b> / password <b>demo123</b></div>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══════════════════════════════════════════════════════════════ -->
+<div id="registerScreen" class="screen" style="display:none;align-items:center;justify-content:center;">
+  <div class="login-box">
+    <div class="login-logo">📋</div>
+    <div class="login-title" data-key="createAccount">Create Account</div>
+    <div class="login-sub" data-key="joinUs">Join MarketPulse today</div>
+    <div id="regErr" class="login-err"></div>
+    <div class="field">
+      <label data-key="username">Username</label>
+      <input id="regUser" type="text" />
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input id="regEmail" type="email" />
+    </div>
+    <div class="field">
+      <label data-key="password">Password</label>
+      <input id="regPass" type="password" />
+    </div>
+    <button class="login-btn" onclick="doRegister()" data-key="register">Register</button>
+    <div class="register-link">
+      <a onclick="showLogin()" data-key="backToLogin">Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════════════════════════════════════ -->
+<div id="dashboard" class="screen" style="display:none;">
+
+  <div class="nav">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="nav-logo" data-key="appName">MarketPulse</span>
+      <span class="live-badge"><span class="live-dot"></span><span data-key="live">LIVE</span></span>
+    </div>
+    <div class="nav-right">
+      <div class="nav-lang">
+        <button class="nlb active" id="navEn" onclick="setLang('en')">EN</button>
+        <button class="nlb" id="navTe" onclick="setLang('te')">తె</button>
+      </div>
+      <span class="nav-user" id="navUser"></span>
+      <button class="logout-btn" onclick="doLogout()" data-key="logout">Logout</button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('market',this)" data-key="tabMarket">Market</div>
+    <div class="tab" onclick="switchTab('portfolio',this)" data-key="tabPortfolio">Portfolio</div>
+    <div class="tab" onclick="switchTab('alerts',this)" data-key="tabAlerts">Alerts</div>
+    <div class="tab" onclick="switchTab('admin',this)" data-key="tabAdmin">Admin</div>
+  </div>
+
+  <!-- MARKET TAB -->
+  <div id="tab-market" class="dash-body">
+    <div class="api-row">
+      <label data-key="apiKey">🔑 Alpha Vantage API Key:</label>
+      <input id="apiKeyInput" type="text" placeholder="Paste your free API key..." />
+      <button onclick="connectApi()"><span data-key="connectLive">Connect Live</span></button>
+      <div class="api-note">
+        <span data-key="freeKey">Free key at</span>
+        <a href="https://www.alphavantage.co/support/#api-key" target="_blank" style="color:var(--accent);"> alphavantage.co</a>
+        — <span data-key="freeLimit">25 requests/day free. Demo data shown without a key.</span>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:12px;color:var(--muted);" data-key="addSymbol">Add symbol:</span>
+      <input id="symInput" style="background:var(--card);border:0.5px solid var(--border);color:var(--text);padding:6px 10px;border-radius:7px;font-size:13px;outline:none;width:130px;text-transform:uppercase;"
+        placeholder="e.g. INFY" onkeydown="if(event.key==='Enter')addSymbol()" />
+      <button onclick="addSymbol()" style="background:rgba(79,142,247,0.15);color:var(--accent);border:0.5px solid rgba(79,142,247,0.3);padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:600;" data-key="add">+ Add</button>
+    </div>
+
+    <div class="stock-grid" id="stockGrid"></div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title" id="chartTitle" data-key="selectStock">Select a stock</div>
+          <div class="chart-meta" id="chartMeta"></div>
+        </div>
+        <div class="range-tabs">
+          <button class="rtab on" onclick="setRange('1D',this)">1D</button>
+          <button class="rtab" onclick="setRange('5D',this)">5D</button>
+          <button class="rtab" onclick="setRange('1M',this)">1M</button>
+          <button class="rtab" onclick="setRange('3M',this)">3M</button>
+        </div>
+      </div>
+      <div id="chartLoading" class="loading-msg" data-key="clickStock">Click a stock card to view chart</div>
+      <div style="position:relative;height:240px;display:none;" id="lineWrap">
+        <canvas id="mainLine" role="img" aria-label="Stock price chart">Price chart</canvas>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="mini-charts">
+      <div class="mini-chart-card">
+        <div class="mini-chart-title" data-key="volumeChart">Volume: Today vs Average</div>
+        <div style="position:relative;height:140px;"><canvas id="volChart" role="img" aria-label="Volume chart">Volume</canvas></div>
+      </div>
+      <div class="mini-chart-card">
+        <div class="mini-chart-title" data-key="weekRange">52-Week Price Range</div>
+        <div style="position:relative;height:140px;"><canvas id="rangeChart" role="img" aria-label="52 week range">52 week range</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO TAB -->
+  <div id="tab-portfolio" class="dash-body" style="display:none;">
+    <div class="section-title" data-key="myPortfolio">My Portfolio</div>
+    <div class="portfolio-form">
+      <div class="form-row">
+        <div class="form-field">
+          <label data-key="symbol">Symbol</label>
+          <input id="pSym" placeholder="AAPL" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-field">
+          <label data-key="shares">Shares</label>
+          <input id="pShares" type="number" placeholder="10" />
+        </div>
+        <div class="form-field">
+          <label data-key="buyPrice">Buy Price ($)</label>
+          <input id="pBuyPrice" type="number" placeholder="150.00" />
+        </div>
+        <button class="add-btn" onclick="addHolding()" data-key="addHolding">+ Add Holding</button>
+      </div>
+    </div>
+    <div id="portfolioList"></div>
+  </div>
+
+  <!-- ALERTS TAB -->
+  <div id="tab-alerts" class="dash-body" style="display:none;">
+    <div class="section-title" data-key="priceAlerts">Price Alerts</div>
+    <div class="alert-form">
+      <div class="form-row">
+        <div class="form-field">
+          <label data-key="symbol">Symbol</label>
+          <input id="aSym" placeholder="TSLA" style="text-transform:uppercase;" />
+        </div>
+        <div class="form-field">
+          <label data-key="targetPrice">Target Price ($)</label>
+          <input id="aTarget" type="number" placeholder="250.00" />
+        </div>
+        <div class="form-field">
+          <label data-key="direction">Direction</label>
+          <select id="aDir" style="background:var(--bg);border:0.5px solid var(--border);color:var(--text);padding:8px 10px;border-radius:7px;font-size:13px;outline:none;">
+            <option value="above" data-key="above">Above target</option>
+            <option value="below" data-key="below">Below target</option>
+          </select>
+        </div>
+        <button class="add-btn" onclick="addAlert()" data-key="createAlert">+ Create Alert</button>
+      </div>
+    </div>
+    <div class="alert-list" id="alertList"></div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="dash-body" style="display:none;">
+    <div class="section-title" data-key="adminPanel">Admin Panel</div>
+    <div id="adminContent" class="empty" data-key="adminLoading">Loading users...</div>
+  </div>
+
+</div>
+
+<!-- CHATBOT -->
+<div id="chatPanel" class="chat-panel">
+  <div class="chat-hdr">
+    <span class="chat-hdr-title" data-key="chatTitle">MarketBot Assistant</span>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInput" data-key-placeholder="askAnything" placeholder="Ask anything..."
+      onkeydown="if(event.key==='Enter')sendChat()" />
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+<button class="chat-fab" onclick="toggleChat()">💬</button>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── TRANSLATIONS ──────────────────────────────────────────────────────────────
+const T = {
+  en: {
+    appName:'MarketPulse', tagline:'Real-time market intelligence', live:'LIVE',
+    username:'Username', password:'Password', signIn:'Sign In', logout:'Logout',
+    noAccount:"Don't have an account?", register:'Register', backToLogin:'Back to Login',
+    createAccount:'Create Account', joinUs:'Join MarketPulse today',
+    demoHint:'Demo: username demo / password demo123',
+    apiKey:'🔑 Alpha Vantage API Key:', connectLive:'Connect Live',
+    freeKey:'Free key at', freeLimit:'25 requests/day free. Demo data shown without a key.',
+    addSymbol:'Add symbol:', add:'+ Add', selectStock:'Select a stock',
+    clickStock:'Click a stock card to view chart',
+    volumeChart:'Volume: Today vs Average', weekRange:'52-Week Price Range',
+    tabMarket:'Market', tabPortfolio:'Portfolio', tabAlerts:'Alerts', tabAdmin:'Admin',
+    myPortfolio:'My Portfolio', symbol:'Symbol', shares:'Shares',
+    buyPrice:'Buy Price ($)', addHolding:'+ Add Holding',
+    priceAlerts:'Price Alerts', targetPrice:'Target Price ($)',
+    direction:'Direction', above:'Above target', below:'Below target',
+    createAlert:'+ Create Alert', adminPanel:'Admin Panel', adminLoading:'Loading users...',
+    chatTitle:'MarketBot Assistant', askAnything:'Ask anything...',
+    portfolioValue:'Portfolio Value', totalStocks:'Stocks Tracked',
+    marketStatus:'Market Status', lastUpdate:'Last Updated',
+    open:'Open', high:'Today High', low:'Today Low', volume:'Volume',
+    mktCap:'Mkt Cap', peRatio:'P/E Ratio', eps:'EPS',
+    noHoldings:'No holdings yet. Add your first stock above.',
+    noAlerts:'No alerts set. Create one above.',
+    holding:'Holding', buyAt:'Bought at', currentVal:'Current Value', plLabel:'P&L',
+    remove:'Remove', loginFailed:'Login failed. Check your credentials.',
+    regSuccess:'Account created! Please login.', regFailed:'Registration failed.',
+    holdingAdded:'Holding added!', holdingRemoved:'Holding removed.',
+    alertCreated:'Alert created!', alertRemoved:'Alert removed.',
+    backendNote:'Backend not connected — using demo mode. Run app.py to enable full features.',
+  },
+  te: {
+    appName:'మార్కెట్‌పల్స్', tagline:'రియల్-టైమ్ మార్కెట్ వివరాలు', live:'లైవ్',
+    username:'వినియోగదారు పేరు', password:'పాస్‌వర్డ్', signIn:'లాగిన్ అవ్వండి', logout:'లాగ్ అవుట్',
+    noAccount:'ఖాతా లేదా?', register:'నమోదు చేయండి', backToLogin:'లాగిన్‌కు తిరిగి వెళ్ళండి',
+    createAccount:'ఖాతా తెరవండి', joinUs:'మార్కెట్‌పల్స్‌లో చేరండి',
+    demoHint:'డెమో: పేరు demo / పాస్‌వర్డ్ demo123',
+    apiKey:'🔑 ఆల్ఫా వాంటేజ్ API కీ:', connectLive:'లైవ్ డేటా కనెక్ట్',
+    freeKey:'ఉచిత కీ:', freeLimit:'రోజుకు 25 అభ్యర్థనలు ఉచితం.',
+    addSymbol:'స్టాక్ జోడించండి:', add:'+ జోడించు', selectStock:'స్టాక్ ఎంచుకోండి',
+    clickStock:'చార్ట్ చూడటానికి స్టాక్ కార్డ్‌పై క్లిక్ చేయండి',
+    volumeChart:'వాల్యూమ్: ఈరోజు vs సగటు', weekRange:'52-వారాల ధర పరిధి',
+    tabMarket:'మార్కెట్', tabPortfolio:'పోర్ట్‌ఫోలియో', tabAlerts:'హెచ్చరికలు', tabAdmin:'నిర్వాహకుడు',
+    myPortfolio:'నా పోర్ట్‌ఫోలియో', symbol:'చిహ్నం', shares:'షేర్లు',
+    buyPrice:'కొనుగోలు ధర (₹/$)', addHolding:'+ హోల్డింగ్ జోడించు',
+    priceAlerts:'ధర హెచ్చరికలు', targetPrice:'లక్ష్య ధర ($)',
+    direction:'దిశ', above:'లక్ష్యానికి పైన', below:'లక్ష్యానికి కింద',
+    createAlert:'+ హెచ్చరిక సెట్ చేయండి', adminPanel:'నిర్వాహక ప్యానెల్', adminLoading:'వినియోగదారులు లోడ్ అవుతున్నారు...',
+    chatTitle:'మార్కెట్‌బాట్ సహాయకుడు', askAnything:'ఏదైనా అడగండి...',
+    portfolioValue:'పోర్ట్‌ఫోలియో విలువ', totalStocks:'ట్రాక్ చేసిన స్టాక్‌లు',
+    marketStatus:'మార్కెట్ స్థితి', lastUpdate:'చివరి అప్‌డేట్',
+    open:'ఓపెన్', high:'అధిక ధర', low:'తక్కువ ధర', volume:'వాల్యూమ్',
+    mktCap:'మార్కెట్ క్యాప్', peRatio:'P/E నిష్పత్తి', eps:'EPS',
+    noHoldings:'హోల్డింగ్‌లు లేవు. పైన మీ మొదటి స్టాక్ జోడించండి.',
+    noAlerts:'హెచ్చరికలు లేవు. పైన ఒకటి సెట్ చేయండి.',
+    holding:'హోల్డింగ్', buyAt:'కొన్న ధర', currentVal:'ప్రస్తుత విలువ', plLabel:'లాభనష్టం',
+    remove:'తొలగించు', loginFailed:'లాగిన్ విఫలమైంది. వివరాలు తనిఖీ చేయండి.',
+    regSuccess:'ఖాతా సృష్టించబడింది! లాగిన్ చేయండి.', regFailed:'నమోదు విఫలమైంది.',
+    holdingAdded:'హోల్డింగ్ జోడించబడింది!', holdingRemoved:'హోల్డింగ్ తొలగించబడింది.',
+    alertCreated:'హెచ్చరిక సృష్టించబడింది!', alertRemoved:'హెచ్చరిక తొలగించబడింది.',
+    backendNote:'బ్యాకెండ్ కనెక్ట్ కాలేదు — డెమో మోడ్‌లో ఉంది. పూర్తి ఫీచర్ల కోసం app.py రన్ చేయండి.',
+  }
+};
+let lang = 'en';
+let token = '';
+let currentUser = null;
+let apiKey = '';
+let useBackend = false;
+let useDemo = true;
+let symbols = ['AAPL','MSFT','TSLA','INFY','NVDA'];
+let stockData = {};
+let activeSymbol = 'AAPL';
+let activeRange = '1D';
+let mainChart, volC, rangeC;
+let portfolio = [];
+let alerts = [];
+let chatOpen = false;
+
+const API_BASE = 'http://localhost:5000/api';
+
+// ── LANGUAGE ─────────────────────────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  document.body.classList.toggle('lang-te', l === 'te');
+  document.querySelectorAll('[data-key]').forEach(el => {
+    const k = el.dataset.key;
+    if (T[l][k]) el.textContent = T[l][k];
+  });
+  document.querySelectorAll('[data-key-placeholder]').forEach(el => {
+    const k = el.dataset.keyPlaceholder;
+    if (T[l][k]) el.placeholder = T[l][k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nlb').forEach(b => b.classList.remove('active'));
+  if (l === 'en') { document.querySelectorAll('.lang-btn')[0]?.classList.add('active'); document.getElementById('navEn')?.classList.add('active'); }
+  else { document.querySelectorAll('.lang-btn')[1]?.classList.add('active'); document.getElementById('navTe')?.classList.add('active'); }
+}
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast show ${type}`;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+// ── SCREEN ───────────────────────────────────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(id);
+  el.style.display = (id === 'loginScreen' || id === 'registerScreen') ? 'flex' : 'block';
+  el.classList.add('active');
+}
+function showRegister() { show('registerScreen'); }
+function showLogin() { show('loginScreen'); }
+
+// ── AUTH ─────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.style.display = 'none';
+
+  if (useBackend) {
+    try {
+      const r = await fetch(`${API_BASE}/auth/login`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({username:u, password:p})
+      });
+      const d = await r.json();
+      if (!r.ok) { errEl.textContent = d.error || T[lang].loginFailed; errEl.style.display='block'; return; }
+      token = d.token; currentUser = d.user;
+      initDash();
+    } catch(e) { useDemoLogin(u,p,errEl); }
+  } else { useDemoLogin(u,p,errEl); }
+}
+
+function useDemoLogin(u,p,errEl) {
+  if (u==='demo' && p==='demo123') {
+    currentUser = {username:'demo', email:'demo@marketpulse.com', role:'admin'};
+    initDash();
+  } else { errEl.textContent = T[lang].loginFailed; errEl.style.display='block'; }
+}
+
+async function doRegister() {
+  const u = document.getElementById('regUser').value.trim();
+  const e = document.getElementById('regEmail').value.trim();
+  const p = document.getElementById('regPass').value;
+  const errEl = document.getElementById('regErr');
+  errEl.style.display = 'none';
+  if (!useBackend) { toast(T[lang].regSuccess, 'ok'); showLogin(); return; }
+  try {
+    const r = await fetch(`${API_BASE}/auth/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, email:e, password:p})
+    });
+    const d = await r.json();
+    if (!r.ok) { errEl.textContent = d.error || T[lang].regFailed; errEl.style.display='block'; return; }
+    toast(T[lang].regSuccess, 'ok'); showLogin();
+  } catch(ex) { errEl.textContent = T[lang].regFailed; errEl.style.display='block'; }
+}
+
+function doLogout() { token=''; currentUser=null; show('loginScreen'); }
+
+function initDash() {
+  show('dashboard');
+  document.getElementById('navUser').textContent = '👤 ' + currentUser.username;
+  if (currentUser.role !== 'admin') document.querySelectorAll('[data-key="tabAdmin"]').forEach(e=>e.style.display='none');
+  loadMarket();
+}
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(name, el) {
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display='none');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display = 'block';
+  el.classList.add('active');
+  if (name==='portfolio') loadPortfolio();
+  if (name==='alerts') loadAlerts();
+  if (name==='admin') loadAdmin();
+}
+
+// ── API ───────────────────────────────────────────────────────────────────────
+function connectApi() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  useDemo = !apiKey; toast(apiKey ? 'API key set! Fetching live data...' : 'Running demo mode', 'ok');
+  loadMarket();
+}
+
+async function apiFetch(sym) {
+  if (!useDemo && apiKey) {
+    try {
+      if (useBackend && token) {
+        const r = await fetch(`${API_BASE}/stocks/quote/${sym}`, {headers:{'Authorization':'Bearer '+token}});
+        if (r.ok) return await r.json();
+      }
+      const r = await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${sym}&apikey=${apiKey}`);
+      const d = await r.json(); const q = d['Global Quote'];
+      if (q && q['05. price']) return {symbol:sym,price:+q['05. price'],change:+q['09. change'],change_pct:q['10. change percent'].replace('%',''),open:+q['02. open'],high:+q['03. high'],low:+q['04. low'],volume:+q['06. volume']};
+    } catch(e) {}
+  }
+  return demoQuote(sym);
+}
+
+const DEMO_BASE = {AAPL:{n:'Apple Inc.',p:189.3,c:1.82,cp:0.97,o:187.5,h:190.2,l:187.1,v:58.4,va:62.1,w52h:199.6,w52l:164.1,mc:'2.93T',pe:'31.2',eps:'6.08'},MSFT:{n:'Microsoft',p:418.7,c:-2.1,cp:-0.5,o:420.8,h:422.0,l:417.2,v:21.3,va:24.6,w52h:468.4,w52l:344.8,mc:'3.11T',pe:'36.8',eps:'11.38'},TSLA:{n:'Tesla Inc.',p:247.1,c:8.7,cp:3.65,o:238.4,h:249.8,l:237.2,v:88.2,va:95.4,w52h:271.0,w52l:138.8,mc:'792B',pe:'54.1',eps:'4.56'},GOOGL:{n:'Alphabet',p:174.2,c:3.4,cp:1.99,o:170.8,h:175.1,l:170.5,v:24.7,va:27.2,w52h:192.2,w52l:139.2,mc:'2.16T',pe:'22.4',eps:'7.77'},NVDA:{n:'NVIDIA',p:878.4,c:22.1,cp:2.58,o:856.3,h:882.0,l:854.1,v:44.8,va:50.1,w52h:974.0,w52l:471.9,mc:'2.16T',pe:'68.4',eps:'12.85'},INFY:{n:'Infosys',p:21.4,c:0.3,cp:1.42,o:21.1,h:21.6,l:21.0,v:9.2,va:11.4,w52h:22.8,w52l:14.9,mc:'89B',pe:'26.3',eps:'0.81'},AMZN:{n:'Amazon',p:200.4,c:2.8,cp:1.42,o:197.6,h:201.2,l:197.1,v:41.3,va:45.2,w52h:220.0,w52l:151.6,mc:'2.12T',pe:'41.2',eps:'4.87'},TCS:{n:'Tata Consultancy',p:3812,c:-28,cp:-0.73,o:3840,h:3852,l:3798,v:2.4,va:3.1,w52h:4592,w52l:3312,mc:'13.8T',pe:'30.1',eps:'126.6'},RELIANCE:{n:'Reliance Industries',p:2847,c:41,cp:1.46,o:2806,h:2861,l:2800,v:5.1,va:6.2,w52h:3024,w52l:2164,mc:'19.2T',pe:'28.4',eps:'100.2'}};
+
+function rnd(a,b,d=2){return +(Math.random()*(b-a)+a).toFixed(d);}
+function demoQuote(sym) {
+  const b = DEMO_BASE[sym] || {n:sym,p:150,c:1,cp:0.5,o:149,h:152,l:148,v:10,va:12,w52h:180,w52l:120,mc:'—',pe:'—',eps:'—'};
+  return {symbol:sym,name:b.n,price:+(b.p+rnd(-1,1)).toFixed(2),change:+(b.c+rnd(-0.2,0.2)).toFixed(2),change_pct:+(b.cp+rnd(-0.1,0.1)).toFixed(2),open:b.o,high:b.h,low:b.l,volume:b.v,avgVol:b.va,w52h:b.w52h,w52l:b.w52l,mktCap:b.mc,pe:b.pe,eps:b.eps};
+}
+
+// ── MARKET ────────────────────────────────────────────────────────────────────
+async function loadMarket() {
+  await Promise.all(symbols.map(s => apiFetch(s).then(d => { if(d) stockData[s]=d; })));
+  renderKPI(); renderStockGrid(); renderStats(activeSymbol);
+}
+
+function renderKPI() {
+  const vals = Object.values(stockData);
+  const gainers = vals.filter(v=>v.change>0).length;
+  const totalVal = portfolio.reduce((sum,h) => {
+    const d = stockData[h.symbol]; return sum + (d ? d.price * h.shares : h.buy_price * h.shares);
+  }, 0);
+  const kpis = [
+    {label:T[lang].portfolioValue, val: totalVal > 0 ? '$'+totalVal.toLocaleString(undefined,{maximumFractionDigits:0}) : '—', sub: portfolio.length + ' holdings', cls:'up'},
+    {label:T[lang].totalStocks, val: symbols.length, sub: gainers+' '+T[lang].above, cls:'up'},
+    {label:T[lang].marketStatus, val:'Open', sub:'NYSE/NSE', cls:'up'},
+    {label:T[lang].lastUpdate, val: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), sub:'Auto refresh 15s', cls:''},
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+    <div class="kpi-card">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val ${k.cls}">${k.val}</div>
+      <div class="kpi-sub ${k.cls}">${k.sub}</div>
+    </div>`).join('');
+}
+
+function renderStockGrid() {
+  document.getElementById('stockGrid').innerHTML = symbols.map(s => {
+    const d = stockData[s]; if (!d) return `<div class="stock-card"><div class="sc-sym">${s}</div><div class="loading-msg" style="font-size:11px;padding:8px 0;">...</div></div>`;
+    const up = d.change >= 0;
+    return `<div class="stock-card ${s===activeSymbol?'active':''}" onclick="selectStock('${s}')">
+      <div class="sc-sym">${s}</div>
+      <div class="sc-name">${d.name||s}</div>
+      <div class="sc-price ${up?'up':'dn'}">$${parseFloat(d.price).toLocaleString()}</div>
+      <span class="sc-chg ${up?'up-bg':'dn-bg'}">${up?'+':''}${d.change} (${up?'+':''}${d.change_pct}%)</span>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px;">Vol: ${d.volume||d.v||'—'}M</div>
+    </div>`;
+  }).join('');
+}
+
+function addSymbol() {
+  const s = document.getElementById('symInput').value.trim().toUpperCase();
+  if (!s || symbols.includes(s)) return;
+  symbols.push(s);
+  document.getElementById('symInput').value = '';
+  apiFetch(s).then(d => { if(d) stockData[s]=d; renderStockGrid(); renderKPI(); });
+}
+
+function renderStats(sym) {
+  const d = stockData[sym]; if (!d) return;
+  const stats = [
+    {l:T[lang].open, v:'$'+d.open},
+    {l:T[lang].high, v:'$'+d.high},
+    {l:T[lang].low, v:'$'+d.low},
+    {l:T[lang].mktCap, v:d.mktCap||'—'},
+    {l:T[lang].peRatio, v:d.pe||'—'},
+    {l:T[lang].eps, v:d.eps?'$'+d.eps:'—'},
+  ];
+  document.getElementById('statsGrid').innerHTML = stats.map(s=>`<div class="stat-box"><div class="stat-lbl">${s.l}</div><div class="stat-val">${s.v}</div></div>`).join('');
+  renderMiniCharts(sym);
+}
+
+function renderMiniCharts(sym) {
+  const d = stockData[sym]; if (!d) return;
+  const todayV = parseFloat(d.volume||d.v||50);
+  const avgV = parseFloat(d.avgVol||d.va||60);
+  if (volC) volC.destroy();
+  volC = new Chart(document.getElementById('volChart'), {
+    type:'bar',
+    data:{labels:['Today','Avg'],datasets:[{data:[todayV,avgV],backgroundColor:['#4f8ef7','#334155'],borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8891b0',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8891b0',font:{size:10},callback:v=>v+'M'}}}}
+  });
+  const lo = parseFloat(d.w52l||100); const hi = parseFloat(d.w52h||200); const cur = parseFloat(d.price||150);
+  if (rangeC) rangeC.destroy();
+  rangeC = new Chart(document.getElementById('rangeChart'), {
+    type:'bar',
+    data:{labels:['52W Low','Current','52W High'],datasets:[{data:[lo,cur,hi],backgroundColor:['#f75c5c','#2eca8b','#4f8ef7'],borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8891b0',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8891b0',font:{size:10},callback:v=>'$'+v.toLocaleString()}}}}
+  });
+}
+
+async function selectStock(sym) {
+  activeSymbol = sym; renderStockGrid(); renderStats(sym); await loadChart(sym, activeRange);
+}
+
+function setRange(r, el) {
+  activeRange = r;
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on'); loadChart(activeSymbol, r);
+}
+
+async function loadChart(sym, range) {
+  const d = stockData[sym];
+  document.getElementById('chartTitle').textContent = sym + (d ? ' — $'+parseFloat(d.price).toLocaleString() : '');
+  document.getElementById('chartMeta').textContent = range + ' history · ' + (useDemo?'Demo':'Live');
+  document.getElementById('chartLoading').style.display = 'block';
+  document.getElementById('lineWrap').style.display = 'none';
+  const pts = {'1D':78,'5D':390,'1M':30,'3M':90}[range]||78;
+  const base = d ? parseFloat(d.price) : 150;
+  const labels=[]; const data=[]; let p = base*0.97;
+  for (let i=0;i<pts;i++) {
+    p = Math.max(1, p+rnd(-base*0.004,base*0.005));
+    data.push(+p.toFixed(2));
+    if (range==='1D') { const h=9+Math.floor(i*6.5/pts);const m=Math.floor((i*390/pts)%60); labels.push(`${h}:${m.toString().padStart(2,'0')}`); }
+    else { const dt=new Date(Date.now()-(pts-i)*86400000); labels.push(dt.toLocaleDateString('en',{month:'short',day:'numeric'})); }
+  }
+  document.getElementById('chartLoading').style.display='none';
+  document.getElementById('lineWrap').style.display='block';
+  const up = d && d.change >= 0;
+  if (mainChart) mainChart.destroy();
+  mainChart = new Chart(document.getElementById('mainLine'), {
+    type:'line',
+    data:{labels,datasets:[{label:sym,data,borderColor:up?'#2eca8b':'#f75c5c',backgroundColor:up?'rgba(46,202,139,0.06)':'rgba(247,92,92,0.06)',tension:0.35,fill:true,pointRadius:0,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,callbacks:{label:c=>'$'+c.parsed.y.toFixed(2)}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',font:{size:10},maxTicksLimit:8,autoSkip:true}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#64748b',font:{size:10},callback:v=>'$'+v.toFixed(0)},position:'right'}}}
+  });
+}
+
+// ── PORTFOLIO ─────────────────────────────────────────────────────────────────
+async function loadPortfolio() {
+  if (useBackend && token) {
+    try { const r = await fetch(`${API_BASE}/portfolio`, {headers:{'Authorization':'Bearer '+token}}); if(r.ok) portfolio=await r.json(); } catch(e) {}
+  }
+  renderPortfolio();
+}
+
+function renderPortfolio() {
+  const el = document.getElementById('portfolioList');
+  if (!portfolio.length) { el.innerHTML = `<div class="empty">${T[lang].noHoldings}</div>`; return; }
+  let totalCost=0, totalCur=0;
+  const rows = portfolio.map(h => {
+    const d = stockData[h.symbol]; const cur = d ? d.price : h.buy_price;
+    const val = cur * h.shares; const cost = h.buy_price * h.shares;
+    const pl = val - cost; const plPct = ((pl/cost)*100).toFixed(2);
+    totalCost+=cost; totalCur+=val;
+    return `<tr>
+      <td><b>${h.symbol}</b></td>
+      <td>${h.shares}</td>
+      <td>$${parseFloat(h.buy_price).toFixed(2)}</td>
+      <td>$${parseFloat(cur).toFixed(2)}</td>
+      <td>$${val.toFixed(0)}</td>
+      <td class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}$${pl.toFixed(0)} (${pl>=0?'+':''}${plPct}%)</td>
+      <td><button class="del-btn" onclick="removeHolding(${h.id||0},'${h.symbol}')">${T[lang].remove}</button></td>
+    </tr>`;
+  }).join('');
+  const totalPL = totalCur - totalCost;
+  el.innerHTML = `<table class="port-table">
+    <thead><tr><th>${T[lang].symbol}</th><th>${T[lang].shares}</th><th>${T[lang].buyAt}</th><th>Current</th><th>${T[lang].currentVal}</th><th>${T[lang].plLabel}</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div style="margin-top:12px;padding:12px 14px;background:var(--card);border-radius:10px;font-size:13px;display:flex;gap:20px;">
+    <span>${T[lang].portfolioValue}: <b>$${totalCur.toFixed(0)}</b></span>
+    <span class="${totalPL>=0?'up':'dn'}">${T[lang].plLabel}: ${totalPL>=0?'+':''}$${totalPL.toFixed(0)}</span>
+  </div>`;
+}
+
+async function addHolding() {
+  const sym = document.getElementById('pSym').value.trim().toUpperCase();
+  const shares = parseFloat(document.getElementById('pShares').value);
+  const buyPrice = parseFloat(document.getElementById('pBuyPrice').value);
+  if (!sym||!shares||!buyPrice) return;
+  const h = {id:Date.now(),symbol:sym,shares,buy_price:buyPrice};
+  if (useBackend && token) {
+    try { await fetch(`${API_BASE}/portfolio`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({symbol:sym,shares,buy_price:buyPrice})}); } catch(e) {}
+  }
+  portfolio.push(h);
+  if (!stockData[sym]) { const d=await apiFetch(sym); if(d) stockData[sym]=d; if(!symbols.includes(sym)) symbols.push(sym); }
+  toast(T[lang].holdingAdded, 'ok'); renderPortfolio(); renderKPI();
+  ['pSym','pShares','pBuyPrice'].forEach(id=>document.getElementById(id).value='');
+}
+
+async function removeHolding(id, sym) {
+  portfolio = portfolio.filter(h => h.id!==id && h.symbol!==sym);
+  if (useBackend && token && id > 1000) {
+    try { await fetch(`${API_BASE}/portfolio/${id}`,{method:'DELETE',headers:{'Authorization':'Bearer '+token}}); } catch(e) {}
+  }
+  toast(T[lang].holdingRemoved, 'ok'); renderPortfolio(); renderKPI();
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────────────
+async function loadAlerts() {
+  if (useBackend && token) {
+    try { const r = await fetch(`${API_BASE}/alerts`,{headers:{'Authorization':'Bearer '+token}}); if(r.ok) alerts=await r.json(); } catch(e) {}
+  }
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const el = document.getElementById('alertList');
+  if (!alerts.length) { el.innerHTML=`<div class="empty">${T[lang].noAlerts}</div>`; return; }
+  el.innerHTML = alerts.map(a=>`
+    <div class="alert-item">
+      <span><span class="alert-sym">${a.symbol}</span>
+      <span class="alert-dir ${a.direction==='above'?'dir-above':'dir-below'}">${T[lang][a.direction]||a.direction}</span>
+      $${a.target_price}</span>
+      <button class="del-btn" onclick="removeAlert(${a.id})">${T[lang].remove}</button>
+    </div>`).join('');
+}
+
+async function addAlert() {
+  const sym = document.getElementById('aSym').value.trim().toUpperCase();
+  const tp = parseFloat(document.getElementById('aTarget').value);
+  const dir = document.getElementById('aDir').value;
+  if (!sym||!tp) return;
+  const a = {id:Date.now(),symbol:sym,target_price:tp,direction:dir};
+  if (useBackend && token) {
+    try { await fetch(`${API_BASE}/alerts`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({symbol:sym,target_price:tp,direction:dir})}); } catch(e) {}
+  }
+  alerts.push(a); toast(T[lang].alertCreated, 'ok'); renderAlerts();
+  ['aSym','aTarget'].forEach(id=>document.getElementById(id).value='');
+}
+
+async function removeAlert(id) {
+  alerts = alerts.filter(a=>a.id!==id);
+  if (useBackend && token) { try { await fetch(`${API_BASE}/alerts/${id}`,{method:'DELETE',headers:{'Authorization':'Bearer '+token}}); } catch(e) {} }
+  toast(T[lang].alertRemoved, 'ok'); renderAlerts();
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+async function loadAdmin() {
+  const el = document.getElementById('adminContent');
+  if (!useBackend || !token) {
+    el.innerHTML = `<div style="background:rgba(251,191,36,0.08);border:0.5px solid rgba(251,191,36,0.2);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--amber);">${T[lang].backendNote}</div>
+    <div style="margin-top:16px;">
+      <div class="section-title">Demo users</div>
+      <table class="port-table"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+      <tbody><tr><td>1</td><td>demo</td><td>demo@marketpulse.com</td><td><span class="sc-chg up-bg">admin</span></td><td>Today</td></tr></tbody></table>
+    </div>`; return;
+  }
+  try {
+    const r = await fetch(`${API_BASE}/admin/users`,{headers:{'Authorization':'Bearer '+token}});
+    const users = await r.json();
+    el.innerHTML = `<table class="port-table"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+    <tbody>${users.map(u=>`<tr><td>${u.id}</td><td>${u.username}</td><td>${u.email}</td><td><span class="sc-chg ${u.role==='admin'?'up-bg':'dn-bg'}">${u.role}</span></td><td>${u.created_at?.slice(0,10)||'—'}</td></tr>`).join('')}</tbody></table>`;
+  } catch(e) { el.innerHTML=`<div class="empty">${T[lang].adminLoading}</div>`; }
+}
+
+// ── CHATBOT ───────────────────────────────────────────────────────────────────
+const BOT_ANSWERS = {
+  en: [
+    {q:['hello','hi','hey','start'],a:'Hello! 👋 I\'m MarketBot. Ask me about stocks, charts, portfolio, or how to use this dashboard!'},
+    {q:['green','red','color','colour'],a:'🟢 Green = price going UP (good news!)\n🔴 Red = price going DOWN\nEasy to remember: green like money, red like a stop sign!'},
+    {q:['portfolio','holding','profit','loss','pl'],a:'Your Portfolio tab shows all stocks you own. It calculates your profit or loss automatically based on current price vs your buy price!'},
+    {q:['alert','notification','target'],a:'Go to the Alerts tab. Set a target price and whether you want to be notified when the stock goes above or below that price.'},
+    {q:['chart','graph','history'],a:'Click any stock card to see its price chart. Use the 1D/5D/1M/3M buttons to change the time period shown.'},
+    {q:['api','key','live','real'],a:'Get a free API key from alphavantage.co — takes 30 seconds, no credit card needed! Paste it in the yellow box at the top of the Market tab.'},
+    {q:['backend','python','server','flask'],a:'The Python Flask backend (app.py) handles secure login, user data, and stock fetching. Run: pip install -r requirements.txt && python app.py'},
+    {q:['telugu','తెలుగు','language','భాష'],a:'మీరు తెలుగు భాషలో ఉపయోగించవచ్చు! పైన "తె" బటన్ క్లిక్ చేయండి. You can switch to Telugu using the language buttons!'},
+    {q:['pe','ratio','eps','market cap'],a:'P/E Ratio = how much investors pay per $1 of earnings. Lower can mean better value. EPS = earnings per share. Market Cap = total company value.'},
+    {q:['help','confused','how'],a:'No worries! Here\'s a quick guide:\n1. Market tab — watch live stock prices\n2. Portfolio tab — track your investments\n3. Alerts tab — set price notifications\n4. Admin tab — manage users'},
+  ],
+  te: [
+    {q:['hello','hi','hey','నమస్కారం'],a:'నమస్కారం! 👋 నేను మార్కెట్‌బాట్. స్టాక్‌లు, చార్ట్‌లు, పోర్ట్‌ఫోలియో గురించి అడగండి!'},
+    {q:['green','red','పచ్చ','ఎరుపు','రంగు'],a:'🟢 పచ్చ = ధర పెరుగుతోంది (మంచి వార్త!)\n🔴 ఎరుపు = ధర తగ్గుతోంది\nసులభంగా గుర్తుంచుకోండి!'},
+    {q:['portfolio','హోల్డింగ్','లాభం','నష్టం'],a:'మీ పోర్ట్‌ఫోలియో ట్యాబ్‌లో మీ స్టాక్‌లు చూడవచ్చు. కొనుగోలు ధర vs ప్రస్తుత ధర ఆధారంగా లాభనష్టాలు స్వయంచాలకంగా లెక్కిస్తాయి!'},
+    {q:['help','సహాయం','ఎలా','confused'],a:'ఇక్కడ గైడ్:\n1. మార్కెట్ ట్యాబ్ — స్టాక్ ధరలు చూడండి\n2. పోర్ట్‌ఫోలియో — మీ పెట్టుబడులు\n3. హెచ్చరికలు — ధర నోటిఫికేషన్లు\n4. నిర్వాహకుడు — వినియోగదారుల నిర్వహణ'},
+    {q:['api','key','live'],a:'alphavantage.co నుండి ఉచిత API కీ పొందండి — 30 సెకన్లు మాత్రమే! మార్కెట్ ట్యాబ్‌లో పసుపు రంగు బాక్స్‌లో పేస్ట్ చేయండి.'},
+  ]
+};
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open', chatOpen);
+  if (chatOpen && !document.getElementById('chatMsgs').children.length) {
+    addMsg('bot', lang==='te' ? 'నమస్కారం! 👋 నేను మార్కెట్‌బాట్. మీకు ఏదైనా సహాయం చేయాలా?' : 'Hello! 👋 I\'m MarketBot, your assistant. Ask me anything about stocks, charts, or this dashboard!');
+  }
+}
+
+function addMsg(who, text) {
+  const el = document.getElementById('chatMsgs');
+  const m = document.createElement('div');
+  m.className = `msg msg-${who}`; m.style.whiteSpace='pre-wrap'; m.textContent = text;
+  el.appendChild(m); el.scrollTop = el.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim(); if (!text) return;
+  addMsg('user', text); input.value = '';
+  const lower = text.toLowerCase();
+  const bank = BOT_ANSWERS[lang]?.length ? BOT_ANSWERS[lang] : BOT_ANSWERS.en;
+  let reply = lang==='te' ? 'నేను దాని గురించి ఖచ్చితంగా చెప్పలేను. "help" అని టైప్ చేయండి!' : 'I\'m not sure about that. Try asking about stocks, charts, portfolio, or alerts!';
+  for (const e of bank) { if (e.q.some(k=>lower.includes(k))) { reply=e.a; break; } }
+  setTimeout(()=>addMsg('bot', reply), 400);
+}
+
+// ── AUTO REFRESH ──────────────────────────────────────────────────────────────
+setInterval(async () => {
+  if (!currentUser) return;
+  await Promise.all(symbols.map(s => apiFetch(s).then(d => { if(d) stockData[s]=d; })));
+  renderStockGrid(); renderKPI();
+  if (activeSymbol && stockData[activeSymbol]) renderStats(activeSymbol);
+}, 15000);
+
+setLang('en');
+</script>
+</body>
+</html>
